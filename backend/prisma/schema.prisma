@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Selecao {
+  id       Int    @id @default(autoincrement())
+  nome     String
+  sigla    String @unique
+  grupo    String
+  bandeira String
+
+  partidasMandante  Partida[] @relation("Mandante")
+  partidasVisitante Partida[] @relation("Visitante")
+
+  createdAt DateTime @default(now())
+}
+
+model Partida {
+  id            Int      @id @default(autoincrement())
+  mandanteId    Int
+  visitanteId   Int
+  golsMandante  Int      @default(0)
+  golsVisitante Int      @default(0)
+  fase          String   @default("Fase de Grupos")
+  rodada        Int
+  realizada     Boolean  @default(false)
+
+  mandante  Selecao @relation("Mandante", fields: [mandanteId], references: [id])
+  visitante Selecao @relation("Visitante", fields: [visitanteId], references: [id])
+
+  createdAt DateTime @default(now())
+}
